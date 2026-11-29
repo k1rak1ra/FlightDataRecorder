@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,7 +32,22 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.Res
-import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.*
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.change_password
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.connect_fail
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.email
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.emailNotUnique
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.name
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.notFound
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.password
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.password_updated
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.person
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.select_profile_picture
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.submit
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.uploadFail
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.user_is_admin
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.user_updated
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.username
+import flightdatarecorderproject.flightdatarecorderwebdashboard.generated.resources.usernameNotUnique
 import io.github.alexzhirkevich.qrose.toByteArray
 import korlibs.encoding.toBase64
 import kotlinx.coroutines.CoroutineScope
@@ -83,113 +98,168 @@ fun SettingsEditUserDialog(viewModel: SettingsViewModel, showEditUserDialog: Mut
             Column(
                 modifier = Modifier.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CMPImagePickNCropDialog(
-                    openImagePicker = openImagePicker.value,
-                    imagePickerDialogHandler = { openImagePicker.value = it },
-                    selectedImageCallback = {
-                        image.value = it
-                    }
-                )
 
-                if (image.value == null) {
-                    EizoImage(
-                        url = user.profilePicture ?: "",
-                        fallbackPainter = painterResource(Res.drawable.person),
-                        modifier = Modifier.size(120.dp).clip(CircleShape)
-                    )
-                } else {
-                    Image(
-                        image.value!!,
-                        null,
-                        modifier = Modifier.size(120.dp).clip(CircleShape)
-                    )
-                }
-
-                TextButton(onClick = {
-                    openImagePicker.value = true
-                }) {
-                    Text(stringResource(Res.string.select_profile_picture))
-                }
-
-                Box(modifier = Modifier.height(8.dp))
-                DefaultTextField(nameText, stringResource(Res.string.name), keyboardController)
-                DefaultTextField(emailText, stringResource(Res.string.email), keyboardController)
-                DefaultTextField(usernameText, stringResource(Res.string.username), keyboardController)
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.user_is_admin))
-                    Checkbox(userIsAdmin.value, onCheckedChange = { userIsAdmin.value = it })
-                }
-
-                when (val s = state.value) {
-                    is Initial -> {
-                        Button(onClick = {
-                            viewModel.updateUserState.value = Loading(null)
-
-                            CoroutineScope(Dispatchers.Default).launch {
-                                viewModel.updateUser(UserUpdateRequest(
-                                    image.value?.toByteArray()?.toBase64(),
-                                    usernameText.value,
-                                    nameText.value,
-                                    emailText.value,
-                                    userIsAdmin.value
-                                ), user.uid)
+                Card {
+                    Column(
+                        modifier = Modifier.padding(8.dp)
+                    ) {
+                        CMPImagePickNCropDialog(
+                            openImagePicker = openImagePicker.value,
+                            imagePickerDialogHandler = { openImagePicker.value = it },
+                            selectedImageCallback = {
+                                image.value = it
                             }
-                        }) {
-                            Text(stringResource(Res.string.submit))
-                        }
-                    }
-                    is Loading -> DefaultLoading(s.customText)
-                    is Failure -> {
-                        when (s.reason.message) {
-                            "notFound" -> snackbarState.showSnackbar(Res.string.notFound, SnackbarState.ERROR)
-                            "uploadFail" -> snackbarState.showSnackbar(Res.string.uploadFail, SnackbarState.ERROR)
-                            "emailNotUnique" -> snackbarState.showSnackbar(Res.string.emailNotUnique, SnackbarState.ERROR)
-                            "usernameNotUnique" -> snackbarState.showSnackbar(Res.string.usernameNotUnique, SnackbarState.ERROR)
-                            else -> snackbarState.showSnackbar(Res.string.connect_fail, SnackbarState.ERROR)
+                        )
+
+                        if (image.value == null) {
+                            EizoImage(
+                                url = user.profilePicture ?: "",
+                                fallbackPainter = painterResource(Res.drawable.person),
+                                modifier = Modifier.size(120.dp).clip(CircleShape)
+                            )
+                        } else {
+                            Image(
+                                image.value!!,
+                                null,
+                                modifier = Modifier.size(120.dp).clip(CircleShape)
+                            )
                         }
 
-                        state.value = Initial
-                    }
-                    is Success -> {
-                        snackbarState.showSnackbar(Res.string.user_updated, SnackbarState.DEFAULT)
-                        state.value = Initial
+                        TextButton(onClick = {
+                            openImagePicker.value = true
+                        }) {
+                            Text(stringResource(Res.string.select_profile_picture))
+                        }
+
+                        if (user.native) {
+                            Box(modifier = Modifier.height(8.dp))
+                            DefaultTextField(
+                                nameText,
+                                stringResource(Res.string.name),
+                                keyboardController
+                            )
+                            DefaultTextField(
+                                emailText,
+                                stringResource(Res.string.email),
+                                keyboardController
+                            )
+                            DefaultTextField(
+                                usernameText,
+                                stringResource(Res.string.username),
+                                keyboardController
+                            )
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(Res.string.user_is_admin))
+                                Checkbox(
+                                    userIsAdmin.value,
+                                    onCheckedChange = { userIsAdmin.value = it })
+                            }
+                        }
+
+                        when (val s = state.value) {
+                            is Initial -> {
+                                Button(onClick = {
+                                    viewModel.updateUserState.value = Loading(null)
+
+                                    CoroutineScope(Dispatchers.Default).launch {
+                                        viewModel.updateUser(
+                                            UserUpdateRequest(
+                                                image.value?.toByteArray()?.toBase64(),
+                                                usernameText.value,
+                                                nameText.value,
+                                                emailText.value,
+                                                userIsAdmin.value
+                                            ), user.uid
+                                        )
+                                    }
+                                }) {
+                                    Text(stringResource(Res.string.submit))
+                                }
+                            }
+
+                            is Loading -> DefaultLoading(s.customText)
+                            is Failure -> {
+                                when (s.reason.message) {
+                                    "notFound" -> snackbarState.showSnackbar(
+                                        Res.string.notFound,
+                                        SnackbarState.ERROR
+                                    )
+
+                                    "uploadFail" -> snackbarState.showSnackbar(
+                                        Res.string.uploadFail,
+                                        SnackbarState.ERROR
+                                    )
+
+                                    "emailNotUnique" -> snackbarState.showSnackbar(
+                                        Res.string.emailNotUnique,
+                                        SnackbarState.ERROR
+                                    )
+
+                                    "usernameNotUnique" -> snackbarState.showSnackbar(
+                                        Res.string.usernameNotUnique,
+                                        SnackbarState.ERROR
+                                    )
+
+                                    else -> snackbarState.showSnackbar(
+                                        Res.string.connect_fail,
+                                        SnackbarState.ERROR
+                                    )
+                                }
+
+                                state.value = Initial
+                            }
+
+                            is Success -> {
+                                snackbarState.showSnackbar(
+                                    Res.string.user_updated,
+                                    SnackbarState.DEFAULT
+                                )
+                                state.value = Initial
+                            }
+                        }
                     }
                 }
 
-                HorizontalDivider()
+                if (user.native) {
+                    Card {
+                        Column(
+                            modifier = Modifier.padding(8.dp)
+                        ) {
+                            Text(stringResource(Res.string.change_password), fontSize = titleFontSize, textAlign = TextAlign.Center)
 
-                Text(stringResource(Res.string.change_password), fontSize = titleFontSize, textAlign = TextAlign.Center)
+                            DefaultTextField(
+                                passwordText,
+                                stringResource(Res.string.password),
+                                keyboardController,
+                                passwordMode = true
+                            )
 
-                DefaultTextField(
-                    passwordText,
-                    stringResource(Res.string.password),
-                    keyboardController,
-                    passwordMode = true
-                )
+                            when (val s = changePasswordState.value) {
+                                is Initial -> {
+                                    Button(onClick = {
+                                        viewModel.updateUserPassword(UserPasswordUpdateRequest(passwordText.value), user.uid)
+                                    }) {
+                                        Text(stringResource(Res.string.submit))
+                                    }
+                                }
+                                is Loading -> DefaultLoading(s.customText)
+                                is Failure -> {
+                                    when (s.reason.message) {
+                                        "notFound" -> snackbarState.showSnackbar(Res.string.notFound, SnackbarState.ERROR)
+                                        else -> snackbarState.showSnackbar(Res.string.connect_fail, SnackbarState.ERROR)
+                                    }
 
-                when (val s = changePasswordState.value) {
-                    is Initial -> {
-                        Button(onClick = {
-                            viewModel.updateUserPassword(UserPasswordUpdateRequest(passwordText.value), user.uid)
-                        }) {
-                            Text(stringResource(Res.string.submit))
+                                    changePasswordState.value = Initial
+                                }
+                                is Success -> {
+                                    snackbarState.showSnackbar(Res.string.password_updated, SnackbarState.DEFAULT)
+                                    changePasswordState.value = Initial
+                                }
+                            }
                         }
-                    }
-                    is Loading -> DefaultLoading(s.customText)
-                    is Failure -> {
-                        when (s.reason.message) {
-                            "notFound" -> snackbarState.showSnackbar(Res.string.notFound, SnackbarState.ERROR)
-                            else -> snackbarState.showSnackbar(Res.string.connect_fail, SnackbarState.ERROR)
-                        }
-
-                        changePasswordState.value = Initial
-                    }
-                    is Success -> {
-                        snackbarState.showSnackbar(Res.string.password_updated, SnackbarState.DEFAULT)
-                        changePasswordState.value = Initial
                     }
                 }
             }

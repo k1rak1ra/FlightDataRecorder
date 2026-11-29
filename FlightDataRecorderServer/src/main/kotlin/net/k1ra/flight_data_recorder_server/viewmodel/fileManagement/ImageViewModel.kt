@@ -15,10 +15,14 @@ object ImageViewModel {
     }
 
     suspend fun delete(name: String) {
-        if (isNfsConfigured()) {
-            NfsViewModel.deleteFile(name)
-        } else {
-            S3ViewModel.deleteFromBucket(name)
+        try {
+            if (isNfsConfigured()) {
+                NfsViewModel.deleteFile(name)
+            } else {
+                S3ViewModel.deleteFromBucket(name)
+            }
+        } catch (_: Exception) {
+            //Ignore, file might not exist or something
         }
     }
 

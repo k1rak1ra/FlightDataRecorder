@@ -14,9 +14,8 @@ import org.ldaptive.auth.AuthenticationRequest
 import org.ldaptive.auth.Authenticator
 import org.ldaptive.auth.SearchDnResolver
 import org.ldaptive.auth.SimpleBindAuthenticationHandler
-import org.ldaptive.handler.LdapEntryHandler
-import org.ldaptive.handler.ResultHandler
 import java.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 object LdapViewModel {
     private val connection: ConnectionConfig? = if (Constants.LDAP_SERVER.isNullOrEmpty()) {
@@ -48,12 +47,12 @@ object LdapViewModel {
         try {
             SearchOperation.builder()
                 .factory(DefaultConnectionFactory(connection))
-                .onEntry(LdapEntryHandler {
+                .onEntry({
                     if (it.getAttribute("cn").stringValue == Constants.LDAP_ADMIN_GROUP_NAME)
                         userIsAdmin = true
                     it
                 })
-                .onResult(ResultHandler {
+                .onResult({
                     done = true
                 }).build()
                 .send(
@@ -70,7 +69,7 @@ object LdapViewModel {
 
         //Wait for request to complete, since we want to use direct returns and not callbacks
         while (!done)
-            delay(100)
+            delay(100.milliseconds)
 
         return userIsAdmin
     }
@@ -93,12 +92,12 @@ object LdapViewModel {
                 val attributes: MutableMap<String, String> = mutableMapOf()
                 SearchOperation.builder()
                     .factory(DefaultConnectionFactory(connection))
-                    .onEntry(LdapEntryHandler {
+                    .onEntry({
                         it.attributes.forEach {
                             attributes[it.name] = it.stringValue
                         }
                         it
-                    }).onResult(ResultHandler {
+                    }).onResult({
                         doneUserSearch = true
                     }).build()
                     .send(SearchRequest.builder()
@@ -108,7 +107,7 @@ object LdapViewModel {
                     )
 
                 while (doneUserSearch)
-                    delay(100)
+                    delay(100.milliseconds)
 
                 val userIsAdmin  = isUserAdmin(request.emailOrUsername)
                 val ldapUid = "LDAP-${attributes[Constants.LDAP_USER_UID_ATTRIBUTE]!!}"
@@ -118,7 +117,7 @@ object LdapViewModel {
                 return null
             }
 
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return null
         }
     }

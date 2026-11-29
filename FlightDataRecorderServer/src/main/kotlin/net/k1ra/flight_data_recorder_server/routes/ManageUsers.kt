@@ -14,7 +14,6 @@ import net.k1ra.flight_data_recorder.model.adminsettings.UserCreationRequest
 import net.k1ra.flight_data_recorder.model.adminsettings.UserPasswordUpdateRequest
 import net.k1ra.flight_data_recorder.model.adminsettings.UserUpdateRequest
 import net.k1ra.flight_data_recorder_server.plugins.AdminAuthenticationPlugin
-import net.k1ra.flight_data_recorder_server.plugins.AuthenticationPlugin
 import net.k1ra.flight_data_recorder_server.viewmodel.adminsettings.UserManagementViewModel
 
 fun Route.manage_users() {

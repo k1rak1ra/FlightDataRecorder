@@ -138,7 +138,12 @@ object UserViewModel {
     }
 
     fun processLdapUser(ldapUid: String, isAdmin: Boolean, ldapUsername: String, attributes: Map<String, String>) : ClientUserData = transaction {
-        val userDao = fetchByUidIfExists(ldapUid) ?: UsersDao.new {
+        val userDao = fetchByUidIfExists(ldapUid).also {
+            it?.name = attributes["displayName"]!!
+            it?.email = attributes["mail"] ?: ldapUsername
+            it?.username = ldapUsername
+            it?.role = if (isAdmin) { UserRole.ADMIN } else { UserRole.USER }
+        } ?: UsersDao.new {
             name = attributes["displayName"]!!
             picture = null
             email = attributes["mail"] ?: ldapUsername
