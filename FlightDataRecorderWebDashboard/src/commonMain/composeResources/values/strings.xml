@@ -49,6 +49,9 @@
     <string name="syntaxInvalidCompareForString">Syntax error: Invalid comparison operation for String</string>
     <string name="syntaxInvalidCompareForBool">Syntax error: Invalid comparison operation for Boolean</string>
     <string name="syntaxInvalidCompareForNumber">Syntax error: Invalid comparison operation for Number</string>
+    <string name="syntaxSinceNotLast">Syntax error: SINCE should be the last past of the query</string>
+    <string name="syntaxSinceNotNumeric">Syntax error: SINCE should be followed by a whole number</string>
+    <string name="syntaxSinceTimetypeInvalid">Syntax error: SINCE time type should be SECONDS, MINUTES, HOURS, or DAYS</string>
     <string name="syntaxGeneric">Something went wrong while processing the query</string>
 
     <string name="account">Account</string>
@@ -88,6 +91,9 @@
 
     <string name="your_profile">Your profile</string>
     <string name="fileSize">Max file size is 6MB</string>
+
+    <string name="delete_project">Delete project</string>
+    <string name="delete_project_confirmation">Are you SURE you want to delete this project? This cannot be undone!</string>
 
     <string name="role">Role</string>
     <string name="uid">User ID</string>

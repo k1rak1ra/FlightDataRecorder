@@ -32,6 +32,7 @@ import net.k1ra.flight_data_recorder_server.model.dao.housekeeping.LiveSessionDa
 import net.k1ra.flight_data_recorder_server.model.dao.housekeeping.ServerInstanceDao
 import net.k1ra.flight_data_recorder_server.model.dao.projects.IpGeolocationDao
 import net.k1ra.flight_data_recorder_server.routes.all_users
+import net.k1ra.flight_data_recorder_server.routes.image
 import net.k1ra.flight_data_recorder_server.routes.logout
 import net.k1ra.flight_data_recorder_server.routes.manage_users
 import net.k1ra.flight_data_recorder_server.routes.project
@@ -140,6 +141,7 @@ fun Application.module() {
         user_settings()
         manage_users()
         all_users()
+        image()
         logout()
 
         //Client API

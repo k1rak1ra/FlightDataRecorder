@@ -7,7 +7,7 @@ import net.k1ra.flight_data_recorder.model.settings.ProfileUpdateRequest
 import net.k1ra.flight_data_recorder_server.utils.Constants
 import net.k1ra.flight_data_recorder_server.viewmodel.authentication.PasswordViewModel
 import net.k1ra.flight_data_recorder_server.viewmodel.authentication.UserViewModel
-import net.k1ra.flight_data_recorder_server.viewmodel.aws.S3ViewModel
+import net.k1ra.flight_data_recorder_server.viewmodel.fileManagement.ImageViewModel
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.Base64
 
@@ -24,20 +24,20 @@ class UserSettingsViewModel(headers: Headers) {
             if (byteArray.size > Constants.PROFILE_PICTURE_MAX_SIZE)
                 throw Exception("fileSize")
 
-            val profilePicUrl = userDao.picture ?: "https://${Constants.S3_BUCKET_NAME}.s3.${Constants.S3_REGION}.amazonaws.com/${userDao.uid}_0"
+            val profilePicUrl = userDao.picture ?: "dummy/${userDao.uid}_0"
             val lastUrlSegment = profilePicUrl.split("/").last()
             val imageIndexNumber = lastUrlSegment.substring(lastUrlSegment.length-1, lastUrlSegment.length).toInt()
             val newImageIndex = imageIndexNumber+1
             val lastUrlSegmentWithoutIndexNumber = lastUrlSegment.substring(0, lastUrlSegment.length-1)
 
             try {
-                S3ViewModel.uploadToBucket(byteArray, "$lastUrlSegmentWithoutIndexNumber$newImageIndex")
+                val imageUrl = ImageViewModel.store(byteArray, "$lastUrlSegmentWithoutIndexNumber$newImageIndex")
 
                 if (imageIndexNumber > 0)
-                    S3ViewModel.deleteFromBucket("$lastUrlSegmentWithoutIndexNumber$imageIndexNumber")
+                    ImageViewModel.delete("$lastUrlSegmentWithoutIndexNumber$imageIndexNumber")
 
                 transaction {
-                    userDao.picture = "https://${Constants.S3_BUCKET_NAME}.s3.${Constants.S3_REGION}.amazonaws.com/$lastUrlSegmentWithoutIndexNumber$newImageIndex"
+                    userDao.picture = imageUrl
                 }
             } catch (e: Exception) {
                 throw Exception("uploadFail")

@@ -61,6 +61,8 @@ fun Route.project() {
                             ProjectsViewModel.addShare(request.addShare!!, call.request.headers, call.parameters["projectId"]!!)
                         } else if (request.editShare != null) {
                             ProjectsViewModel.editShare(request.editShare!!, call.request.headers, call.parameters["projectId"]!!)
+                        } else if (request.deleteProject == true) {
+                            ProjectsViewModel.deleteProject(call.request.headers, call.parameters["projectId"]!!)
                         }
 
                         val data = ProjectsViewModel.getProjectData(call.parameters["projectId"]!!, call.request.headers, request.query)!!

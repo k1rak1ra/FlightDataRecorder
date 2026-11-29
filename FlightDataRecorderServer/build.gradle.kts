@@ -35,6 +35,7 @@ dependencies {
     implementation(libs.argon2)
     implementation(libs.maxmind)
     implementation(libs.ldaptive)
+    implementation(libs.nfs)
 
     implementation(libs.aws.s3)
 

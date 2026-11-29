@@ -34,7 +34,10 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.json.extract
 import java.time.Clock
 import java.util.UUID
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinInstant
 
 
@@ -78,7 +81,7 @@ object ProjectsViewModel {
     private fun queryToDbQuery(queryStr: String, projectDao: ProjectsDao) : Query {
         if (queryStr.isEmpty())
             return LogsDao.LogsTable.select(LogsDao.LogsTable.columns)
-                .where { LogsDao.LogsTable.project eq projectDao.id }
+                .where { (LogsDao.LogsTable.project eq projectDao.id) and (LogsDao.LogsTable.datetime greaterEq Clock.systemUTC().instant().toKotlinInstant().minus(1.hours).toLocalDateTime(TimeZone.UTC)) }
                 .orderBy(Pair(LogsDao.LogsTable.datetime, SortOrder.DESC))
                 .limit(Constants.MAX_LOG_LINES)
 
@@ -86,6 +89,7 @@ object ProjectsViewModel {
         val selectIndex = parts.indexOf("SELECT")
         val fromIndex = parts.indexOf("FROM")
         val whereIndex = parts.indexOf("WHERE")
+        val sinceIndex = parts.indexOf("SINCE")
 
         if (selectIndex != 0)
             throw Exception("syntaxSelect")
@@ -96,16 +100,21 @@ object ProjectsViewModel {
         if (whereIndex in 1..<fromIndex)
             throw Exception("syntaxFromAfterWhere")
 
+        if (sinceIndex < whereIndex || sinceIndex < fromIndex)
+            throw Exception("syntaxSinceNotLast")
+
+        val sinceOp = buildSinceOp(parts.subList(sinceIndex+1, parts.size))
+
         if (whereIndex < 0)
             return LogsDao.LogsTable.select(LogsDao.LogsTable.columns)
-                .where { LogsDao.LogsTable.project eq projectDao.id }
+                .where { (LogsDao.LogsTable.project eq projectDao.id) and sinceOp }
                 .orderBy(Pair(LogsDao.LogsTable.datetime, SortOrder.DESC))
                 .limit(Constants.MAX_LOG_LINES)
 
-        if (parts.size <= whereIndex+1)
+        if (sinceIndex <= whereIndex+1)
             throw Exception("syntaxWhereMissing")
 
-        val whereQuery = parts.subList(whereIndex+1, parts.size).joinToString(" ")
+        val whereQuery = parts.subList(whereIndex+1, sinceIndex).joinToString(" ")
 
         val tree = processTreeSegment(null, whereQuery).second
         println(tree)
@@ -113,41 +122,55 @@ object ProjectsViewModel {
         println(queryOp)
 
         return LogsDao.LogsTable.select(LogsDao.LogsTable.columns)
-            .where { (LogsDao.LogsTable.project eq projectDao.id) and queryOp }
+            .where { (LogsDao.LogsTable.project eq projectDao.id) and queryOp and sinceOp }
             .orderBy(Pair(LogsDao.LogsTable.datetime, SortOrder.DESC))
             .limit(Constants.MAX_LOG_LINES)
     }
 
+    private fun buildSinceOp(sinceQuery: List<String>) : Op<Boolean> {
+        //SINCE {NUM TIMETYPE AGO}
+
+        val num = sinceQuery[1].toIntOrNull() ?: throw Exception("syntaxSinceNumNotNumeric")
+
+        val duration = when(sinceQuery[2]) {
+            "SECONDS" -> num.seconds
+            "MINUTES" -> num.minutes
+            "HOURS" -> num.hours
+            "DAYS" -> num.days
+            else -> throw Exception("syntaxSinceTimetypeInvalid")
+        }
+
+        return LogsDao.LogsTable.datetime greaterEq Clock.systemUTC().instant().toKotlinInstant().minus(duration).toLocalDateTime(TimeZone.UTC)
+    }
+
     private fun buildQueryOp(tree: Pair<QueryRelationship, ArrayList<*>>) : Op<Boolean> {
-        if (tree.second.size == 0) {
-            throw Exception("syntaxTreeBranchZero")
-        } else if (tree.second.size == 1) {
-            return if (tree.second[0] is Pair<*, *>) {
-                buildQueryOp(tree.second[0] as Pair<QueryRelationship, ArrayList<*>>)
-            } else if (tree.second[0] is QueryItem<*>) {
-                (tree.second[0] as QueryItem<*>).toOp()
-            } else {
-                throw Exception("syntaxTreeUnexpectedType")
-            }
-        } else {
-            val opList = tree.second.map {
-                if (it is Pair<*, *>) {
-                    buildQueryOp(it as Pair<QueryRelationship, ArrayList<*>>)
-                } else if (it is QueryItem<*>) {
-                    it.toOp()
-                } else {
-                    throw Exception("syntaxTreeUnexpectedType")
+        return when (tree.second.size) {
+            0 -> throw Exception("syntaxTreeBranchZero")
+            1 -> {
+                when (tree.second[0]) {
+                    is Pair<*, *> -> buildQueryOp(tree.second[0] as Pair<QueryRelationship, ArrayList<*>>)
+                    is QueryItem<*> -> (tree.second[0] as QueryItem<*>).toOp()
+                    else -> throw Exception("syntaxTreeUnexpectedType")
                 }
             }
+            else -> {
+                val opList = tree.second.map {
+                    when (it) {
+                        is Pair<*, *> -> buildQueryOp(it as Pair<QueryRelationship, ArrayList<*>>)
+                        is QueryItem<*> -> it.toOp()
+                        else -> throw Exception("syntaxTreeUnexpectedType")
+                    }
+                }
 
-            var op = opList[0]
+                var op = opList[0]
 
-            when (tree.first) {
-                QueryRelationship.AND -> opList.forEach { op = op and it }
-                QueryRelationship.OR -> opList.forEach { op = op or it }
+                when (tree.first) {
+                    QueryRelationship.AND -> opList.forEach { op = op and it }
+                    QueryRelationship.OR -> opList.forEach { op = op or it }
+                }
+
+                op
             }
-
-            return op
         }
     }
 
@@ -442,6 +465,18 @@ object ProjectsViewModel {
             project = projectDao
             permissionLevel = UserPermissionLevel.WRITE
         }
+    }
+
+    fun deleteProject(headers: Headers, projectId: String) = transaction {
+        val userDao = UserViewModel.userFromHeader(headers)
+
+        val projectDao = userDao.ownedProjects.firstOrNull{ it.projectId == projectId }
+        if (projectDao == null)
+            throw Exception("insufficientPermissions")
+
+        projectDao.shares.forEach { it.delete() }
+        projectDao.logs.forEach { it.delete() }
+        projectDao.delete()
     }
 
     fun deleteShare(deleteShare: String, headers: Headers, projectId: String) = transaction {

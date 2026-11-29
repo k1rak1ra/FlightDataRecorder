@@ -49,6 +49,8 @@ kotlin {
             implementation(libs.androidx.navigation)
 
             implementation(libs.qrose)
+            implementation(libs.datatable)
+            implementation(libs.mapcompose)
 
             implementation(libs.koin.compose)
             implementation(libs.koin.viewmodel)
@@ -57,8 +59,6 @@ kotlin {
             implementation(libs.k1ra.sharedpref)
             implementation(libs.k1ra.eizo)
             implementation(libs.k1ra.pickncrop)
-
-            implementation(libs.mapcompose)
         }
     }
 }

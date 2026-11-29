@@ -10,10 +10,9 @@ import net.k1ra.flight_data_recorder.model.adminsettings.UserUpdateRequest
 import net.k1ra.flight_data_recorder.model.authentication.UserRole
 import net.k1ra.flight_data_recorder_server.model.dao.authentication.UsersDao
 import net.k1ra.flight_data_recorder_server.model.dao.authentication.toDetailedUserData
-import net.k1ra.flight_data_recorder_server.utils.Constants
 import net.k1ra.flight_data_recorder_server.viewmodel.authentication.PasswordViewModel
 import net.k1ra.flight_data_recorder_server.viewmodel.authentication.UserViewModel
-import net.k1ra.flight_data_recorder_server.viewmodel.aws.S3ViewModel
+import net.k1ra.flight_data_recorder_server.viewmodel.fileManagement.ImageViewModel
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.Base64
@@ -38,16 +37,17 @@ object UserManagementViewModel {
         while (!UsersDao.find { UsersDao.UsersTable.uid eq newUid }.empty())
             newUid = UUID.randomUUID().toString()
 
+        var imageUrl: String? = null
         if (request.profilePicture != null) {
             CoroutineScope(Dispatchers.IO).launch {
                 val byteArray = Base64.getDecoder().decode(request.profilePicture)
-                S3ViewModel.uploadToBucket(byteArray, "${newUid}_0")
+                imageUrl = ImageViewModel.store(byteArray, "${newUid}_0")
             }
         }
 
         UsersDao.new {
             name = request.name
-            picture = if (request.profilePicture != null) {"https://${Constants.S3_BUCKET_NAME}.s3.${Constants.S3_REGION}.amazonaws.com/${newUid}_0"} else {null}
+            picture = imageUrl
             email = request.email
             username = request.username
             password = PasswordViewModel.hash(request.password)
@@ -62,20 +62,20 @@ object UserManagementViewModel {
 
         if (request.profilePicture != null) {
             val byteArray = Base64.getDecoder().decode(request.profilePicture)
-            val profilePicUrl = userDao.picture ?: "https://${Constants.S3_BUCKET_NAME}.s3.${Constants.S3_REGION}.amazonaws.com/${userDao.uid}_0"
+            val profilePicUrl = userDao.picture ?: "dummy/${userDao.uid}_0"
             val lastUrlSegment = profilePicUrl.split("/").last()
             val imageIndexNumber = lastUrlSegment.substring(lastUrlSegment.length-1, lastUrlSegment.length).toInt()
             val newImageIndex = imageIndexNumber+1
             val lastUrlSegmentWithoutIndexNumber = lastUrlSegment.substring(0, lastUrlSegment.length-1)
 
             try {
-                S3ViewModel.uploadToBucket(byteArray, "$lastUrlSegmentWithoutIndexNumber$newImageIndex")
+                val imageUrl = ImageViewModel.store(byteArray, "$lastUrlSegmentWithoutIndexNumber$newImageIndex")
 
                 if (imageIndexNumber > 0)
-                    S3ViewModel.deleteFromBucket("$lastUrlSegmentWithoutIndexNumber$imageIndexNumber")
+                    ImageViewModel.delete("$lastUrlSegmentWithoutIndexNumber$imageIndexNumber")
 
                 transaction {
-                    userDao.picture = "https://${Constants.S3_BUCKET_NAME}.s3.${Constants.S3_REGION}.amazonaws.com/$lastUrlSegmentWithoutIndexNumber$newImageIndex"
+                    userDao.picture = imageUrl
                 }
             } catch (e: Exception) {
                 throw Exception("uploadFail")

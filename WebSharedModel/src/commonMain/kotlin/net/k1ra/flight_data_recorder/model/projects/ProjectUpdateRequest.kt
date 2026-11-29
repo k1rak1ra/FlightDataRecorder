@@ -8,5 +8,6 @@ data class ProjectUpdateRequest(
     val deleteShare: String? = null,
     val addShare: String? = null,
     val editShare: ModifyShareRequest? = null,
-    val query: String
+    val query: String,
+    val deleteProject: Boolean? = null
 )
