@@ -128,11 +128,9 @@ object ProjectsViewModel {
     }
 
     private fun buildSinceOp(sinceQuery: List<String>) : Op<Boolean> {
-        //SINCE {NUM TIMETYPE AGO}
+        val num = sinceQuery[0].toIntOrNull() ?: throw Exception("syntaxSinceNumNotNumeric")
 
-        val num = sinceQuery[1].toIntOrNull() ?: throw Exception("syntaxSinceNumNotNumeric")
-
-        val duration = when(sinceQuery[2]) {
+        val duration = when(sinceQuery[1]) {
             "SECONDS" -> num.seconds
             "MINUTES" -> num.minutes
             "HOURS" -> num.hours

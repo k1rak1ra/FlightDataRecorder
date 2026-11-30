@@ -81,9 +81,12 @@ fun ProjectSettingsView(viewModel: ProjectViewModel, data: ProjectData) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
 
-        Card {
+        Card(
+            modifier = Modifier.padding(16.dp, 0.dp).fillMaxWidth(),
+        ) {
             Column(
-                modifier = Modifier.padding(8.dp)
+                modifier = Modifier.padding(8.dp).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(Res.string.project_api_key), fontSize = titleFontSize)
                 SelectionContainer {
@@ -92,9 +95,12 @@ fun ProjectSettingsView(viewModel: ProjectViewModel, data: ProjectData) {
             }
         }
 
-        Card {
+        Card(
+            modifier = Modifier.padding(16.dp, 0.dp).fillMaxWidth(),
+        ) {
             Column(
-                modifier = Modifier.padding(8.dp)
+                modifier = Modifier.padding(8.dp).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(Res.string.owner), fontSize = titleFontSize)
                 Row(
@@ -133,9 +139,12 @@ fun ProjectSettingsView(viewModel: ProjectViewModel, data: ProjectData) {
         }
 
         if (data.permissionLevel == UserPermissionLevel.WRITE || data.permissionLevel == UserPermissionLevel.OWNER) {
-            Card {
+            Card(
+                modifier = Modifier.padding(16.dp, 0.dp).fillMaxWidth(),
+            ) {
                 Column(
-                    modifier = Modifier.padding(8.dp)
+                    modifier = Modifier.padding(8.dp).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(stringResource(Res.string.project_shared_with), fontSize = titleFontSize)
 
@@ -153,7 +162,7 @@ fun ProjectSettingsView(viewModel: ProjectViewModel, data: ProjectData) {
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        data.shares.filter { it.user.uid != userData.value!!.uid }.map {
+                        data.shares.filter { it.user.uid != userData.value!!.uid }.forEach {
                             row {
                                 cell {
                                     EizoImage(
@@ -294,10 +303,15 @@ fun ProjectSettingsView(viewModel: ProjectViewModel, data: ProjectData) {
                 }
             }
 
-            Card {
+            Card(
+                modifier = Modifier.padding(16.dp, 0.dp).fillMaxWidth(),
+            ) {
                 Column(
-                    modifier = Modifier.padding(8.dp)
+                    modifier = Modifier.padding(8.dp).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    Text(stringResource(Res.string.delete_project), fontSize = titleFontSize)
+
                     Button(
                         onClick = {
                             showDeleteConfirmation.value = true

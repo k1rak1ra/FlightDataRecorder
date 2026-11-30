@@ -105,7 +105,9 @@ fun SettingsProfileView(navController: NavController) {
 
             Box(modifier = Modifier.height(8.dp))
 
-            DefaultTextField(usernameText, stringResource(Res.string.username), keyboardController)
+            if (userData.value!!.native) {
+                DefaultTextField(usernameText, stringResource(Res.string.username), keyboardController)
+            }
 
             when(val p = state.value) {
                 is Initial -> {

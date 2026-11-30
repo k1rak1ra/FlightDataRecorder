@@ -37,6 +37,7 @@ import net.k1ra.flight_data_recorder_server.routes.logout
 import net.k1ra.flight_data_recorder_server.routes.manage_users
 import net.k1ra.flight_data_recorder_server.routes.project
 import net.k1ra.flight_data_recorder_server.routes.user_settings
+import net.k1ra.flight_data_recorder_server.viewmodel.housekeeping.HousekeepingViewModel
 import net.k1ra.flight_data_recorder_server.viewmodel.housekeeping.ServerInstanceManagementViewModel
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.slf4j.event.Level
@@ -65,13 +66,27 @@ fun main() {
     //Set up server instance reporting in DB
     ServerInstanceManagementViewModel.initInstance()
 
-    //Housekeeper thread init
+    //Heartbeat thread init
     CoroutineScope(Dispatchers.IO).launch {
         while(true) {
             try {
                 ServerInstanceManagementViewModel.heartbeat()
 
-                delay(Duration.ofMinutes(1))
+                delay(Duration.ofSeconds(15))
+            } catch (e: Exception) {
+                e.printStackTrace()
+                //Exceptions can be caused by connection issues, don't want this thread to crash!
+            }
+        }
+    }
+
+    //Housekeeping thread init
+    CoroutineScope(Dispatchers.IO).launch {
+        while(true) {
+            try {
+                HousekeepingViewModel.pruneOldLogs()
+
+                delay(Duration.ofHours(1))
             } catch (e: Exception) {
                 e.printStackTrace()
                 //Exceptions can be caused by connection issues, don't want this thread to crash!

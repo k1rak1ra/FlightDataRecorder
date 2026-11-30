@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,76 +70,103 @@ fun SettingsHomeView(navController: NavController) {
                     Box(modifier = Modifier.height(8.dp))
 
                     ListItem(
-                        headlineContent = { Text(stringResource(Res.string.profile)) },
-                        trailingContent = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.NavigateNext,
-                                contentDescription = "navigate",
-                            )
-                        },
                         modifier = Modifier.clickable {
                             navController.navigate("settings_profile")
-                        }
-                    )
-                    HorizontalDivider()
-
-                    ListItem(
-                        headlineContent = { Text(stringResource(Res.string.personal_information)) },
+                        },
+                        leadingContent = null,
                         trailingContent = {
                             Icon(
                                 Icons.AutoMirrored.Filled.NavigateNext,
                                 contentDescription = "navigate",
-                            )
+                                )
                         },
-                        modifier = Modifier.clickable {
-                            navController.navigate("settings_personal_info")
-                        }
+                        overlineContent = null,
+                        supportingContent = null,
+                        colors = ListItemDefaults.colors(),
+                        elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation),
+                        content = { Text(stringResource(Res.string.profile)) },
                     )
                     HorizontalDivider()
 
                     if (userData.value!!.native) {
                         ListItem(
-                            headlineContent = { Text(stringResource(Res.string.authentication)) },
+                            modifier = Modifier.clickable {
+                                navController.navigate("settings_personal_info")
+                            },
+                            leadingContent = null,
                             trailingContent = {
                                 Icon(
                                     Icons.AutoMirrored.Filled.NavigateNext,
                                     contentDescription = "navigate",
                                 )
                             },
+                            overlineContent = null,
+                            supportingContent = null,
+                            colors = ListItemDefaults.colors(),
+                            elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation),
+                            content = { Text(stringResource(Res.string.personal_information)) },
+                        )
+                        HorizontalDivider()
+                    }
+
+                    if (userData.value!!.native) {
+                        ListItem(
                             modifier = Modifier.clickable {
                                 navController.navigate("settings_password")
-                            }
+                            },
+                            leadingContent = null,
+                            trailingContent = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.NavigateNext,
+                                    contentDescription = "navigate",
+                                )
+                            },
+                            overlineContent = null,
+                            supportingContent = null,
+                            colors = ListItemDefaults.colors(),
+                            elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation),
+                            content = { Text(stringResource(Res.string.authentication)) },
                         )
                         HorizontalDivider()
                     }
 
                     if (userData.value!!.role == UserRole.ADMIN) {
                         ListItem(
-                            headlineContent = { Text(stringResource(Res.string.manage_users)) },
+                            modifier = Modifier.clickable {
+                                navController.navigate("settings_user_management")
+                            },
+                            leadingContent = null,
                             trailingContent = {
                                 Icon(
                                     Icons.AutoMirrored.Filled.NavigateNext,
                                     contentDescription = "navigate",
                                 )
                             },
-                            modifier = Modifier.clickable {
-                                navController.navigate("settings_user_management")
-                            }
+                            overlineContent = null,
+                            supportingContent = null,
+                            colors = ListItemDefaults.colors(),
+                            elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation),
+                            content = { Text(stringResource(Res.string.manage_users)) },
                         )
                         HorizontalDivider()
                     }
 
                     ListItem(
-                        headlineContent = { Text(stringResource(Res.string.log_out)) },
+                        modifier = Modifier.clickable {
+                            viewModel.logoutUser()
+                        },
+                        leadingContent = null,
                         trailingContent = {
                             Icon(
                                 Icons.AutoMirrored.Filled.NavigateNext,
                                 contentDescription = "navigate",
                             )
                         },
-                        modifier = Modifier.clickable {
-                            viewModel.logoutUser()
-                        }
+                        overlineContent = null,
+                        supportingContent = null,
+                        colors = ListItemDefaults.colors(),
+                        elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation),
+                        content = { Text(stringResource(Res.string.log_out)) },
                     )
                     HorizontalDivider()
                 }

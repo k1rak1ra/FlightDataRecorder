@@ -103,7 +103,8 @@ fun SettingsEditUserDialog(viewModel: SettingsViewModel, showEditUserDialog: Mut
 
                 Card {
                     Column(
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         CMPImagePickNCropDialog(
                             openImagePicker = openImagePicker.value,
@@ -226,7 +227,8 @@ fun SettingsEditUserDialog(viewModel: SettingsViewModel, showEditUserDialog: Mut
                 if (user.native) {
                     Card {
                         Column(
-                            modifier = Modifier.padding(8.dp)
+                            modifier = Modifier.padding(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(stringResource(Res.string.change_password), fontSize = titleFontSize, textAlign = TextAlign.Center)
 
