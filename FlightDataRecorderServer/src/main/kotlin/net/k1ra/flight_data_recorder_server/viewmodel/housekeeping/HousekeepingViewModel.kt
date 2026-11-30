@@ -13,9 +13,12 @@ import kotlin.time.toKotlinInstant
 
 object HousekeepingViewModel {
     fun pruneOldLogs() = transaction {
-        LogsDao.LogsTable
+        println("Pruning old logs!")
+        val deletedCount = LogsDao.LogsTable
             .deleteWhere { LogsDao.LogsTable.datetime less Clock.systemUTC().instant().toKotlinInstant().minus(
                 Constants.DEFAULT_LOG_RETENTION_POLICY_HOURS.hours
             ).toLocalDateTime(TimeZone.UTC) }
+
+        println("Deleted $deletedCount old logs")
     }
 }

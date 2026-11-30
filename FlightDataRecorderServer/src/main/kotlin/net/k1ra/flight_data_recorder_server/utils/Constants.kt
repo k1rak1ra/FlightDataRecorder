@@ -26,5 +26,5 @@ object Constants {
     val NFS_SERVER_ADDR: String? = System.getenv("FDR_NFS_SERVER_ADDR")
     val BASEURL: String? = System.getenv("FDR_BASEURL")
 
-    val DEFAULT_LOG_RETENTION_POLICY_HOURS: Int = System.getenv("FDR_DEFAULT_LOG_RETENTION_POLICY_HOURS").toIntOrNull() ?: 48
+    val DEFAULT_LOG_RETENTION_POLICY_HOURS: Int = System.getenv()["FDR_DEFAULT_LOG_RETENTION_POLICY_HOURS"]?.toIntOrNull() ?: 48
 }
